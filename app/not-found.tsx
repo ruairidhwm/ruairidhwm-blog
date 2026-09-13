@@ -6,7 +6,7 @@ export default function NotFound() {
 
   return (
     <section>
-      <h1 className="page-title text-2xl mb-4">404 — not found</h1>
+      <h1 className="page-title text-2xl mb-4">404: not found</h1>
       <p className="lede mb-6" title={whisper}>
         The page you are looking for does not exist (or wandered off).
       </p>

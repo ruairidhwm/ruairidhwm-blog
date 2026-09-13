@@ -34,7 +34,7 @@ export function NewsletterSubscribe() {
         Newsletter
       </h2>
       <p className="mt-1 max-w-md text-pretty text-[var(--color-muted)] text-sm leading-relaxed">
-        Get new posts by email. No spam — unsubscribe anytime.
+        Get new posts by email. No spam. Unsubscribe anytime.
       </p>
       <form
         action={buildEmbedAction(username)}

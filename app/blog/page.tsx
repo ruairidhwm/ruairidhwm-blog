@@ -4,7 +4,7 @@ import { siteConfig } from 'app/site'
 
 export const metadata = {
   title: 'Blog',
-  description: `Articles and notes — ${siteConfig.name}.`,
+  description: `Articles and notes from ${siteConfig.name}.`,
 }
 
 export default function Page() {

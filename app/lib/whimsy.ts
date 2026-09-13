@@ -48,7 +48,7 @@ const notFoundWhispers = [
   'This URL never learned to sit still.',
   'The page you seek is elsewhere, politely.',
   'Nothing here but good intentions.',
-  'A blank chapter — try another shelf.',
+  'A blank chapter. Try another shelf.',
 ] as const
 
 export function notFoundWhisper(): string {
@@ -68,7 +68,7 @@ export function writingSectionWhisper(): string {
 
 const themeWhispersFromLight = [
   'Dim the margins for a longer read',
-  'Inkwell tone — easy on the eyes',
+  'Inkwell tone, easy on the eyes',
   'Trade daylight for lamplight',
   'Dark mode, editorial edition',
 ] as const

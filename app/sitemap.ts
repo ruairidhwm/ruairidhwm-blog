@@ -8,7 +8,7 @@ export default async function sitemap() {
     lastModified: new Date(post.metadata.publishedAt),
   }))
 
-  let routes = ['', '/blog'].map((route) => ({
+  let routes = ['', '/blog', '/about'].map((route) => ({
     url: `${baseUrl}${route}`,
     lastModified: new Date(),
   }))

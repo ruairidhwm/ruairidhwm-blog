@@ -34,7 +34,7 @@ export function NewsletterSubscribe() {
         Newsletter
       </h2>
       <p className="mt-1 max-w-md text-pretty text-[var(--color-muted)] text-sm leading-relaxed">
-        Get new posts by email. No spam. Unsubscribe anytime.
+        I’ll email you when I publish a new post. You can unsubscribe at any time.
       </p>
       <form
         action={buildEmbedAction(username)}
@@ -78,7 +78,7 @@ export function NewsletterSubscribe() {
           id="newsletter-submit-hint"
           className="mt-2 text-[var(--color-muted)] text-xs leading-snug"
         >
-          Subscribe opens Buttondown in a new tab to confirm.
+          You’ll confirm your subscription in a new tab on Buttondown.
         </p>
       </form>
     </section>

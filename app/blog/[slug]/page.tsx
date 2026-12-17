@@ -55,11 +55,12 @@ export async function generateMetadata({
   return {
     title,
     description,
-    authors: [{ name: siteConfig.authorName }],
+    authors: [{ name: siteConfig.authorName, url: `${baseUrl}/about` }],
     openGraph: {
       title,
       description,
       type: 'article',
+      locale: 'en_GB',
       publishedTime,
       url: `${baseUrl}/blog/${post.slug}`,
       images: [
@@ -121,19 +122,10 @@ export default async function Blog({
           }),
         }}
       />
-      <p className="mb-8">
-        <Link
-          href="/blog"
-          className="link-styled link-tap -ms-2 inline-flex min-h-11 items-center gap-1 rounded-md px-2 text-sm motion-safe:transition-colors"
-        >
-          <span aria-hidden className="opacity-70">
-            ←
-          </span>
-          Blog
-        </Link>
-      </p>
       <h1 className="article-title title">{post.metadata.title}</h1>
       <div className="flex flex-wrap gap-x-3 gap-y-1 items-baseline mt-3 mb-7 text-sm text-[var(--color-muted)]">
+        <Link className="link-accent w-full sm:w-auto" href="/about">{siteConfig.authorName}</Link>
+        <span className="hidden sm:inline" aria-hidden="true">·</span>
         <time dateTime={post.metadata.publishedAt}>
           {formatDate(post.metadata.publishedAt)}
         </time>
@@ -151,7 +143,7 @@ export default async function Blog({
           ))}
         </ul>
       ) : null}
-      <article className="prose" lang="en">
+      <article className="prose">
         <CustomMDX source={post.content} />
       </article>
       <nav

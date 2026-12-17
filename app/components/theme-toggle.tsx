@@ -1,6 +1,5 @@
 'use client'
 
-import { themeToggleWhisper } from 'app/lib/whimsy'
 import { useEffect, useRef } from 'react'
 import { useTheme } from './theme-provider'
 import posthog from 'posthog-js'
@@ -66,8 +65,8 @@ export function ThemeToggle() {
     <button
       type="button"
       onClick={handleClick}
-      title={themeToggleWhisper(isDark)}
-      className="flex h-10 w-10 shrink-0 items-center justify-center rounded-sm text-[var(--color-muted)] motion-safe:transition-colors hover:text-[var(--color-accent)] focus-visible:text-[var(--color-accent)] focus-visible:outline-none"
+      title={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
+      className="flex h-10 w-10 shrink-0 items-center justify-center rounded-sm text-[var(--color-muted)] motion-safe:transition-colors hover:text-[var(--color-accent)] focus-visible:text-[var(--color-accent)] focus-visible:outline-2 focus-visible:outline-offset-2"
       aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
     >
       <span

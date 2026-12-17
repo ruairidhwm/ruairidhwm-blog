@@ -33,9 +33,11 @@ export async function generateMetadata(): Promise<Metadata> {
       description: siteConfig.description,
       url: baseUrl,
       siteName: siteConfig.name,
-      locale: "en_US",
+      locale: "en_GB",
+      images: [{ url: "/og", width: 1200, height: 630 }],
       type: "website",
     },
+    twitter: { card: "summary_large_image", images: ["/og"] },
     robots: {
       index: true,
       follow: true,
@@ -48,6 +50,7 @@ export async function generateMetadata(): Promise<Metadata> {
       },
     },
     alternates: {
+      canonical: "./",
       types: {
         "application/rss+xml": `${baseUrl}/rss`,
       },
@@ -65,7 +68,7 @@ export default function RootLayout({
 }) {
   return (
     <html
-      lang="en"
+      lang="en-GB"
       suppressHydrationWarning
       className={cx(
         editorialSerif.variable,
@@ -79,7 +82,7 @@ export default function RootLayout({
       </head>
       <body
         className={cx(
-          "relative min-h-screen antialiased max-w-xl mx-4 mt-8 lg:mx-auto",
+          "relative min-h-screen antialiased site-shell",
           "bg-[var(--color-bg)] text-[var(--color-fg)]",
         )}
       >

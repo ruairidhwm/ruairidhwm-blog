@@ -1,22 +1,19 @@
-import Link from 'next/link'
 import { BlogPosts } from 'app/components/posts'
 import { siteConfig } from 'app/site'
 
 export const metadata = {
-  title: 'Blog',
-  description: `Articles and notes from ${siteConfig.name}.`,
+  title: 'Writing',
+  openGraph: { title: 'Writing', url: '/blog', images: ['/og?title=AI%2C%20product%20and%20engineering'] },
+  twitter: { card: 'summary_large_image', images: ['/og?title=AI%2C%20product%20and%20engineering'] },
+  description: `All articles by ${siteConfig.authorName} on AI, software engineering and product development.`,
 }
 
 export default function Page() {
   return (
     <section>
-      <h1 className="page-title text-2xl mb-2">Blog</h1>
-      <p className="text-sm text-[var(--color-muted)] mb-10 max-w-prose leading-relaxed">
-        Notes and longer posts. Subscribe via{' '}
-        <Link href="/rss" className="link-accent">
-          RSS
-        </Link>
-        .
+      <h1 className="page-title">Writing</h1>
+      <p className="lede mt-3 mb-8">
+        Essays and experiments by {siteConfig.authorName}. <a href="/rss" className="link-accent">Subscribe via RSS</a>
       </p>
       <BlogPosts />
     </section>

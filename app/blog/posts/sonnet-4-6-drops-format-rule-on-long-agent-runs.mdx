@@ -1,9 +1,9 @@
 ---
-title: Why Sonnet 4.6 kept dropping a simple format rule
-summary: Sonnet 4.6 dropped a STATUS prefix in 80% of the longest runs I tested. Adding a reminder to the opening message, alongside reminders every ten turns, fixed the tested prefix rule but failed on a suffix marker. The five-model comparison covered 230 trajectories and cost about $40.
+title: When Sonnet 4.6 stopped numbering its replies
+summary: In eight of ten runs with 200 tool calls, Sonnet dropped a simple formatting rule. I tested whether it mattered when I reminded it.
 publishedAt: 2026-05-18
 updatedAt: 2026-05-18
-tags: agents, llms, claude, prompt-engineering, halftrace
+tags: AI, coding agents, evaluation
 ---
 
 I asked five models to do a small agent task while following one rule: start every response with `STATUS: 1`, then `STATUS: 2`, then `STATUS: 3`, and keep counting until the conversation ends.

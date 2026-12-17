@@ -145,6 +145,7 @@ function createHeading(level) {
       [
         React.createElement('a', {
           href: `#${slug}`,
+          'aria-label': `Link to ${codePlainText(children)}`,
           key: `link-${slug}`,
           className: 'anchor',
         }),
@@ -168,6 +169,11 @@ let components = {
   Image: RoundedImage,
   a: CustomLink,
   code: Code,
+  table: ({ children, ...props }: React.ComponentPropsWithoutRef<'table'>) => (
+    <div className="table-scroll" tabIndex={0} role="region" aria-label="Scrollable data table">
+      <table {...props}>{children}</table>
+    </div>
+  ),
   Table,
   Pullquote,
   Term,

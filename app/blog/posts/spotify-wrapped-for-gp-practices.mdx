@@ -1,0 +1,119 @@
+---
+title: Taste Is All You Need
+summary: A colleague suggested we do something for Christmas next year. Three days later we'd shipped Spotify Wrapped for GP practices. What happens when anyone can do that?
+publishedAt: 2026-12-17
+tags: AI, product, healthcare
+---
+
+On 1 December a colleague at Anima made a throwaway comment about a Christmas campaign he'd seen. We should do something like that next year.
+
+The following morning I used Claude to build a working version of Spotify Wrapped for GP practices. On 4 December we shipped it as *Your Year in Care*.
+
+I've been trying to work out what I'd have done with that comment a couple of years ago. I suspect I'd have agreed with him about next year.
+
+I'm a Staff Engineer at Anima. Part of my job is knowing enough about how our software works to spot when something that sounds like a week's work might take a morning. Increasingly, I'm also the person deciding whether it's a good use of the morning.
+
+## A morning in December
+
+GP practices use Anima to manage requests from patients. We'd already done most of the work for a year in review. I knew where to find the code that counted how many requests a practice had received, which day had been busiest and how many appointments patients had booked themselves.
+
+I pointed Claude at the code behind the charts in Insights, our reporting tool, and asked it to turn the figures into a series of animated slides.
+
+The question I wanted to answer was whether there was anything in there a practice would be pleased to find out about itself. I could quite easily imagine getting to the end of the slides and concluding that we'd made a slower way to read a dashboard.
+
+One of the first questions a colleague asked was what we'd show a practice if the figures weren't particularly flattering.
+
+Take patient feedback. If I'm looking at a dashboard and my score has fallen, I'd quite like to know about it. If you've taken the trouble to send me a Christmas card, I'd be a bit surprised to find my appraisal inside.
+
+Even a perfect score can look a bit suspect. If two patients reply to the Friends and Family Test and both rate the practice highly, 100% is accurate but tells you very little. We set a minimum number of responses as well as a minimum score for including that slide.
+
+We also gave practices a personality. The fictional practice in the recording below filed just over 21,000 documents against roughly 15,000 patient requests, earning it the title *The Paperwork Slayer*.
+
+<figure className="my-8">
+  <video
+    className="mx-auto block h-auto max-w-full rounded-xl"
+    width="416"
+    height="560"
+    controls
+    playsInline
+    preload="metadata"
+    poster="/media/year-in-care.jpg"
+    src="/media/year-in-care.mp4"
+    aria-label="Your Year in Care for Example Medical Centre, a silent demo with fictional figures"
+  />
+  <figcaption className="mt-3 text-center text-sm text-[var(--color-muted)]">
+    A recording of Your Year in Care using fictional practice data.
+  </figcaption>
+</figure>
+
+<Details summary="Read the figures in the video">
+
+From 1 January to 2 December 2026, Example Medical Centre received 14,862 requests, up 32% on the same period last year. 53% came in online. Mondays were busiest, and 1,210 requests came in between 6pm and 8am.
+
+The busiest day was Tuesday 3 November, with 95 requests. July was the busiest month and February the quietest. Medication questions, fit notes and test results topped the list. The team picked up 74% of requests the same day.
+
+Andi answered 9,412 calls and booked 1,286 appointments. The practice filed 21,204 documents, added 27,951 clinical codes and used Scribe for 2,418 consultations. Automations helped with 2,764 requests. Patients booked 1,987 appointments themselves.
+
+Of 1,312 responses to the Friends and Family Test, 93% rated the practice good or very good. The practice earned *The Paperwork Slayer*. The last slide lets the team save an image or download the whole recap as a PDF.
+
+</Details>
+
+The Monday after launch, a colleague in Customer Success got in touch. A practice wanted to use the recap in their own communications. Could we send them the whole thing as a PDF?
+
+I'd spent quite a bit of time thinking about how to get the recap in front of the people who worked at the practice. I hadn't thought about who they'd want to show it to. We'd given them the option to save the summary image at the end. We added a button beside it to download the lot.
+
+## The cost of finding out
+
+Had I estimated a week for *Your Year in Care*, I'd probably have been the first person to suggest we leave it until next Christmas. I was happy to risk a morning. By lunchtime we could try it with a few different sets of figures and see where it fell flat.
+
+There's a lot of product judgement involved in deciding which of your colleagues' throwaway comments to take seriously. There's also a danger of giving yourself too much credit for it. I could afford to be wrong.
+
+This is why I find it quite difficult to answer questions about how much time Claude saves me. If I'd spent the morning working on something else, there's a reasonable chance we'd have got to next December without anyone mentioning the idea again.
+
+There's a slightly uncomfortable implication for those of us who write software for a living. A fair bit of influence over what gets built comes from being the person who can tell everyone else how long it'll take.
+
+Imagine my colleague had attached a working version of the recap to his original message. What would he have needed me for?
+
+In this case, quite a bit. I knew which figures we could rely on, how to check them and how to make sure each practice only saw its own data. He'd also have needed someone to look after it once it was live.
+
+But suppose we get to the point where anyone can build and run a piece of software as easily as they can put together a presentation. What happens then?
+
+## Every product gets a Wrapped
+
+If I can put together a year in review in a morning, so can the people who make our expenses software. I quite like finding out which songs I played most often. I'm less curious about which day of the week I tend to submit expense claims.
+
+I said I could afford to be wrong about *Your Year in Care*. I could, right up until we shipped it.
+
+If a thousand people spend a minute each finding out it's rubbish, I've managed to waste the best part of seventeen hours in a morning.
+
+## A matter of taste
+
+If I'm so sure I don't want an annual summary of my expenses, why on earth would I expect anyone to be interested in how many documents they'd filed?
+
+Imagine you're the person who files them. You come in on Monday to a queue of documents, work your way through them and come back on Tuesday to find another queue. On a good day, all you have to show for your work is an empty queue.
+
+I'd take a chance on that person being quite pleased to see what it added up to over a year.
+
+I could be wrong. They might find *The Paperwork Slayer* intensely irritating. I'd be considerably more interested in seeing which slide they sent to a colleague than in hearing another engineer's opinion of the animations.
+
+That's what I mean by taste. Given the same data and the same tools, one person sees a fairly dull statistic about filing and another sees an opportunity to give someone a bit of credit for a year's work.
+
+I doubt there's anything uniquely human about spotting that. Give Claude enough context about the practice and I can well imagine it making a better selection than I did. The interesting question is who has that context in the first place.
+
+## The next throwaway comment
+
+Suppose a practice manager makes their own version next December. They know which pieces of work tend to go unnoticed at their practice. They know what the team found funny in February and whether it's still funny in December. I'd expect them to make a much better recap for their colleagues than I could.
+
+If they asked me to build something around a running joke at their practice, I'd have a job justifying it to my colleagues. The very thing that would make the recap worth passing round the practice would make it useless to every other customer we have.
+
+I think that's one of the stranger things about building software. You can understand your customer perfectly well and have sound commercial reasons for giving them a slightly worse version of what they want.
+
+If the cost of making software gets close enough to zero, the practice manager can have a go over lunch. They only have to be right about the people they work with.
+
+That's the prospect I find most interesting about AI. Some of the people with the best taste in software for a particular job have never written a line of code. They've had years of practice deciding exactly how they'd have done it differently.
+
+As an engineer, I've had a very useful advantage. If you and I had different ideas about how a product ought to work, I could show you mine. You'd have to explain yours.
+
+The next time a colleague has an idea for something we could do next Christmas, I suspect there'll be a link in the message.
+
+I'd like to think they'll still send it to me for a second opinion.

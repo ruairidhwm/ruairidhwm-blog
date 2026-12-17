@@ -1,7 +1,8 @@
 ---
-title: Compressing Prompts with an Autoresearch Loop
-summary: I compressed five production system prompts by 63%. Then I gave them a broader set of tests, and every one failed.
+title: Compressing prompts with an autoresearch loop
+summary: I cut the total token count of five system prompts by 63%. All five passed my original tests and failed when I broadened them.
 publishedAt: 2026-04-16
+tags: AI, prompt engineering, evaluation
 ---
 
 I wanted to know how much of a production system prompt I could remove before the model started behaving differently. I took prompts from Cursor, v0, Devin, Lovable, and Perplexity, then had Claude edit them in an automated test loop.
@@ -22,7 +23,7 @@ I used leaked system prompts from five AI products, ranging from about 1,900 to 
 | **Cursor**            | 3,009  | AI pair-programming assistant |
 | **Perplexity**        | 1,878  | Search assistant              |
 
-The setup follows the [auto-research](https://x.com/kaboroevich/status/1882534418628419900) approach Karpathy has described: an LLM proposes a change, tests it, and uses the result to decide what to try next. I wrote a [loop specification](https://github.com/ruairidhwm/prompt-compress/blob/main/CLAUDE.md) and had Claude run the compression. I designed the evaluation, constraints, and stopping conditions; Claude proposed the edits and decided whether to keep or revert each one. The 55 iterations took a few hours of compute. I would have spent days running the same loop by hand.
+I borrowed the idea for the loop from [Andrej Karpathy’s autoresearch](https://github.com/karpathy/autoresearch). I wrote a [specification](https://github.com/ruairidhwm/prompt-compress/blob/main/CLAUDE.md) setting out how to score each edit and when to stop. Claude proposed the edits and used the scores to decide which ones to keep. The 55 iterations took a few hours of compute. I'd have spent days running the same loop by hand.
 
 Each iteration made one edit and scored it against eight test inputs on `gpt-4o-mini`. The scoring script embedded the outputs with `text-embedding-3-small` and compared their cosine similarity to a frozen baseline. An edit passed if the average similarity was at least 0.92 and the minimum was at least 0.85. Claude kept and committed passing edits, and reverted the rest.
 

@@ -1,26 +1,20 @@
-import { navWhisper } from "app/lib/whimsy";
-import { ThemeToggle } from "./theme-toggle";
-import { NavPrimary, type NavItem } from "./nav-primary";
-
-const routes: Omit<NavItem, "whisper">[] = [
-  { path: "/", name: "home" },
-  { path: "/blog", name: "blog" },
-];
+import Link from 'next/link'
+import { ThemeToggle } from './theme-toggle'
+import { NavPrimary } from './nav-primary'
+import { Wordmark } from './wordmark'
+import { siteConfig } from 'app/site'
 
 export function Navbar() {
-  const items: NavItem[] = routes.map((route) => ({
-    ...route,
-    whisper: navWhisper(route.path),
-  }));
-
   return (
-    <aside className="mb-16 tracking-tight">
-      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-        <div className="min-w-0 lg:sticky lg:top-20">
-          <NavPrimary items={items} />
-        </div>
-        <ThemeToggle />
-      </div>
-    </aside>
-  );
+    <header className="site-nav">
+      <Link href="/" className="wordmark" aria-label={`${siteConfig.authorName} home`}>
+        <Wordmark accent="var(--color-accent)" />
+      </Link>
+      <NavPrimary items={[
+        { path: '/blog', name: 'Writing' },
+        { path: '/about', name: 'About' },
+      ]} />
+      <ThemeToggle />
+    </header>
+  )
 }

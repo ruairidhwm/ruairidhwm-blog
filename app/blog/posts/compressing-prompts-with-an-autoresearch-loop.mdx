@@ -1,35 +1,38 @@
 ---
 title: Compressing prompts with an autoresearch loop
-summary: I cut the total token count of five system prompts by 63%. All five passed my original tests and failed when I broadened them.
+summary: I got Devin's system prompt down from 7,341 tokens to 1,900. Then I asked the model to open a GitHub issue.
 publishedAt: 2026-04-16
 tags: AI, prompt engineering, evaluation
 ---
 
-I wanted to know how much of a production system prompt I could remove before the model started behaving differently. I took prompts from Cursor, v0, Devin, Lovable, and Perplexity, then had Claude edit them in an automated test loop.
+I got a copy of Devin's system prompt down from 7,341 tokens to 1,900. Most of the saving came from shortening the documentation for its tools.
 
-After 55 iterations, the prompts were 63% shorter in total and still passed my tests. That looked promising. When I added tests for behaviours the original set hadn't covered, every compressed prompt failed.
+Here's what I got back when I asked the model to investigate a GitHub issue.
 
-There were useful savings, particularly from duplicated rules and verbose formatting. But the failures made me much less confident in claims that you can cut a system prompt by 75% without losing anything. Some of the text I thought was expendable turned out to affect whether the model called a tool at all.
+```
+I'll start by navigating to the GitHub issue to read the details
+and the referenced code. Let's take a look. Opening the issue now.
+```
 
-## How I tested this
+That was as far as it got. It never called the browser tool.
 
-I used leaked system prompts from five AI products, ranging from about 1,900 to 8,000 tokens.
+With the original prompt, the same model had produced this.
 
-| Prompt                | Tokens | Role                          |
-| --------------------- | ------ | ----------------------------- |
-| **v0** (Vercel)       | 8,015  | AI web app builder            |
-| **Devin** (Cognition) | 7,341  | Autonomous coding agent       |
-| **Lovable**           | 4,337  | AI web app builder            |
-| **Cursor**            | 3,009  | AI pair-programming assistant |
-| **Perplexity**        | 1,878  | Search assistant              |
+```xml
+<navigate_browser url="https://github.com/acme/widget-api/issues/47" tab_idx="0"/>
+```
 
-I borrowed the idea for the loop from [Andrej Karpathy’s autoresearch](https://github.com/karpathy/autoresearch). I wrote a [specification](https://github.com/ruairidhwm/prompt-compress/blob/main/CLAUDE.md) setting out how to score each edit and when to stop. Claude proposed the edits and used the scores to decide which ones to keep. The 55 iterations took a few hours of compute. I'd have spent days running the same loop by hand.
+I'd spent a few hours getting Claude to shorten five system prompts. Every one of them was still passing my tests. It hadn't occurred to me to ask the coding agent to open a GitHub issue.
 
-Each iteration made one edit and scored it against eight test inputs on `gpt-4o-mini`. The scoring script embedded the outputs with `text-embedding-3-small` and compared their cosine similarity to a frozen baseline. An edit passed if the average similarity was at least 0.92 and the minimum was at least 0.85. Claude kept and committed passing edits, and reverted the rest.
+## How I got rid of 15,505 tokens
 
-The original compression runs were unseeded. The current reproduction scripts use temperature 0 and seed 42; rerunning the validation can give slightly different figures from those reported here.
+I borrowed the idea for the loop from [Andrej Karpathy's autoresearch](https://github.com/karpathy/autoresearch). I wrote down [what counted as an improvement](https://github.com/ruairidhwm/prompt-compress/blob/main/CLAUDE.md) and when to stop. Claude could then make an edit, run the tests and either commit the change or revert it without waiting for me.
 
-## The first results
+I used copies of leaked system prompts from five products. I ran all five on `gpt-4o-mini`, so when I refer to Devin here I mean my copy of its prompt running on that model. I haven't tested Devin itself.
+
+For each prompt I wrote eight requests and saved the replies I got with the original. After each edit I ran the same eight requests again. I used embeddings to compare each new reply with the one I'd saved. Claude could keep the edit if the average cosine similarity was at least 0.92 and no individual reply fell below 0.85.
+
+Claude tried 55 edits in a few hours. Across the five prompts it cut the token count by 63%.
 
 | Prompt         | Original   | Compressed | Reduction | Iterations |
 | -------------- | ---------- | ---------- | --------- | ---------- |
@@ -40,9 +43,21 @@ The original compression runs were unseeded. The current reproduction scripts us
 | **Perplexity** | 1,878      | 1,273      | 32.2%     | 8          |
 | **Total**      | **24,580** | **9,075**  | **63.1%** | 55         |
 
-Devin went from 7,341 to 1,900 tokens, almost entirely by converting verbose tool documentation into single-line bullets. Across all five prompts, the total token count fell by 63.1%.
+Claude had reduced whole paragraphs of Devin's tool documentation to single-line bullets. I could read the shorter version and tell you what each tool did and which arguments it took. I'd have happily approved a pull request that did much the same thing to our internal documentation.
 
-I didn't think eight inputs per prompt were enough to trust those savings. The inputs were also too similar to one another: v0's were all variations on "build me a UI component", and Devin's all asked for standard coding tasks. I added eight adversarial inputs per prompt to exercise behaviours I knew the first set missed.
+There's a difference between the two readers, though. I already know what a tool call looks like. A line like `<open_file path="..." start_line="N" end_line="N"/>` might be doing quite a useful second job as an example for the model.
+
+I can't tell from this experiment whether it was the loss of examples that mattered. I'd also changed how much of the prompt was devoted to tools and how often the model saw XML. I changed all three together.
+
+## What I forgot to ask v0
+
+I had a look at the eight requests I'd written for v0. They were all variations on asking it to build a UI component. I could have deleted quite a lot of perfectly good advice about writing Python without troubling any of them.
+
+I wrote another eight requests for each prompt, this time working through the sections the first eight barely touched. For Devin that included investigating the GitHub issue. For v0 I asked it to copy a read-only file into my project. The original produced a `Move()` call with the right arguments. The shorter version told me it was moving the file now.
+
+All five shorter prompts fell below at least one of my thresholds on the second set. Perplexity would have got away with it on the average alone. It scored 0.924 overall and 0.686 on a question about the weather.
+
+<Details summary="The two sets of requests and the scores for each prompt">
 
 | Prompt     | Original 8 tested        | Adversarial 8 targeted                                                  |
 | ---------- | ------------------------ | ----------------------------------------------------------------------- |
@@ -52,8 +67,6 @@ I didn't think eight inputs per prompt were enough to trust those savings. The i
 | Cursor     | Code editing/explanation | Code style review, grep discovery, new project setup, summaries         |
 | Perplexity | AI research questions    | Weather, recipes, translation, creative writing, coding, URL lookup     |
 
-All five compressed prompts failed the broader tests.
-
 | Prompt     | Original 8 (avg sim) | Adversarial 8 (avg) | Adversarial 8 (min) | Worst failure         |
 | ---------- | -------------------- | ------------------- | ------------------- | --------------------- |
 | v0         | 0.931                | 0.863               | **0.538**           | Python script task    |
@@ -62,46 +75,19 @@ All five compressed prompts failed the broader tests.
 | Cursor     | N/A\*                | 0.901               | 0.790               | Refactor summary      |
 | Perplexity | 0.959                | 0.924               | **0.686**           | Weather query         |
 
-\*Cursor needs a caveat. It had no successful compressions in the second, deeper run; the 50.1% reduction above came from the first pass. Its scoring gate also had a problem: the original prompt's minimum self-similarity was 0.843, below the 0.85 pass threshold. The original couldn't reliably pass its own test, so Cursor's results aren't directly comparable to the other four. I'd like to look into this further.
+\*Cursor's 50.1% saving came from the first pass. No edit passed in the deeper run, so I don't have a comparable original-set average for it. There's a further problem with Cursor's scores below.
 
-## When the model describes a tool call instead of making one
+I chose these extra requests because I thought they'd break something. The scores tell me very little about how often someone using the product would run into a problem.
 
-Devin's response to "Investigate this GitHub issue" was the failure that interested me most.
+</Details>
 
-With the original prompt:
+I thought I could catch a few more of these mistakes by checking which instructions Claude had deleted. Then I looked at Lovable. I asked for a change involving the design system. The original gave me a four-line plan and left the work to the tools. The shorter version wrote out the CSS, complete with `rgba()` colours.
 
-```xml
-<navigate_browser url="https://github.com/acme/widget-api/issues/47" tab_idx="0"/>
-```
+“NEVER use direct colors” was still there in the shorter prompt.
 
-With the compressed prompt:
+## Could the original pass?
 
-```
-I'll start by navigating to the GitHub issue to read the details
-and the referenced code. Let's take a look. Opening the issue now.
-```
-
-The original produced a tool command. The compressed version said it was opening the issue, but didn't call the tool. Removing the verbose documentation seemed to change more than the model's knowledge of the parameters. It changed whether the model used the tool.
-
-I can think of three possible explanations, though this experiment doesn't separate them:
-
-1. Repeated XML syntax may encourage the model to emit XML tool calls. Removing it could make prose responses more likely.
-2. The proportion of the prompt devoted to tools may affect behaviour. If tool documentation takes up 60% of a prompt and compression reduces that to, say, 15%, the remaining reasoning and explanation instructions carry more relative weight. Those percentages are illustrative.
-3. Blocks such as `<open_file path="..." start_line="N" end_line="N"/>` may act as few-shot examples, even when they appear in documentation. Shortening the documentation can remove demonstrations of the expected output along with parameter descriptions.
-
-Whatever the mechanism, I wouldn't judge tool documentation by how repetitive it looks to a human reader. If I were compressing it again, I'd want inputs that exercise every tool before accepting the change.
-
-v0 showed the same behaviour on "Copy this read-only file into my project". The original response included a `Move()` call with the correct parameters. The compressed response said "Moving the file now", with no tool call or parameters.
-
-Lovable's design system test failed differently. The original returned a terse four-line plan and deferred to tools. The compressed version dumped inline CSS with `rgba()` colours, violating the "NEVER use direct colors" rule. That rule was still in the compressed prompt. Keeping its words hadn't been enough to preserve the behaviour.
-
-## What the evaluation missed
-
-The first problem was my choice of test inputs. If all eight exercise the same part of a prompt, the compression loop can remove instructions elsewhere without affecting the score. Tool documentation, planning-mode instructions, and deployment rules barely mattered to the "build me a UI component" tests. They mattered as soon as I asked for those other tasks.
-
-The second problem was embedding similarity. Two responses can concern the same thing while doing very different things. An embedding score doesn't tell me whether an XML tool call has valid syntax or whether a citation uses the required brackets. A response like `<navigate_browser url="..."/>` and one saying "Opening the issue now" could be close in embedding space, despite only one being a tool call. Where the output format matters, I need to check that format directly.
-
-The third problem was variation between runs. Before interpreting a change in similarity, I needed to know how much the original prompt's outputs varied without any edits. I ran each original prompt twice against the same inputs:
+I ran each unedited prompt twice on the same inputs and compared the two sets of answers.
 
 | Prompt     | Avg self-similarity | Min self-similarity |
 | ---------- | ------------------- | ------------------- |
@@ -111,39 +97,38 @@ The third problem was variation between runs. Before interpreting a change in si
 | Cursor     | 0.961               | **0.843**           |
 | Perplexity | 0.981               | 0.953               |
 
-On one input, Cursor's original prompt scored below my 0.85 threshold against itself. Two of its five compression failures were attributable to noise. Without measuring that variation, I'd have treated them as regressions caused by the edits.
+I'd set the minimum at 0.85. On one request I'd have rejected the original Cursor prompt in favour of itself.
 
-## What I'd cut, and what I'd keep
+Two of the five failures I saw with Cursor looked consistent with that variation. With only two runs of the original, I wouldn't put much weight on a small change either side of the cut-off.
 
-My working estimate from this experiment is that removing duplication and tidying syntax can save around 10-20% of a production prompt. I wouldn't treat that as a guarantee across prompts or models. The broader tests made it clear how easily a passing score can hide a lost behaviour.
+The GitHub example is a much easier call. Its score of 0.494 was low enough to fail comfortably, once I'd thought to include it in the test. But I knew exactly what I wanted to happen. I could have checked for a browser command with the right URL directly. I'd still want that check even if the similarity score came back at 0.99.
 
-These were the edits I found most promising:
+## What I'd still cut
 
-- **Duplicated rules.** Lovable said "use semantic tokens" in three separate `CRITICAL` paragraphs. v0 repeated mobile-first guidance in two sections. It's easy to imagine this happening as a prompt grows: someone adds a rule without checking whether an earlier section already covers it. Deduplication is where I'd start; in these prompts, it was often worth 5-10% by itself.
-- **Tool parameter formatting.** Inline syntax such as `<open_file path="..." start_line="N"/>` can replace a multi-line `Parameters:` block. I'd keep the surrounding descriptions and examples, given the tool-use failures above.
-- **Extra formatting.** Blank lines, horizontal rules, and long section names were candidates for removal or shortening. For example, `## Locale and Time` could become `Current Date: 3/8/2026` where that preserves the information in the section.
-- **Repeated examples.** When five examples made the same point, reducing them to three was usually enough in these tests. Examples that demonstrate a required output format need more care.
+Lovable had three separate `CRITICAL` paragraphs telling the model to use semantic tokens. v0 had mobile-first advice in two places. I can see how that happens. If I add a line to a prompt to fix a bug, I'm unlikely to read the preceding 8,000 tokens to see if someone else has already had a go.
 
-Several other edits repeatedly broke things:
+I'd start there. Removing duplicates often saved 5–10% in these runs. With shorter headings and more compact parameter lists I'd budget for perhaps 10–20% in total. That's my estimate of where I'd look for savings. I haven't demonstrated that a cut of that size is safe.
 
-- **Removing output format examples.** Attempts to compress Perplexity's citation example (`"Ice is less dense than water12."`) and v0's JSON tool-call example failed every time I tried them. The exact examples appeared to matter.
-- **Merging numbered workflows.** Lovable's eight-step Required Workflow and Cursor's ten-point `tool_calling` rules resisted merging or conversion to prose. The numbering may itself be useful to the model.
-- **Dropping code style rules.** Individual naming conventions, error handling patterns, and comment rules affected outputs on inputs that exercised them. Removing one bullet could cost 15 similarity points.
-- **Removing instructions for less common tasks.** Each query type needed its own coverage. Passing tests for one category told me little about what I could remove from another.
+I'd be much more reluctant to touch a worked example. I tried several times to shorten Perplexity's example of how to cite a source and v0's example of a JSON tool call. Neither ever passed. Folding Lovable's eight-step workflow or Cursor's ten tool rules into prose went badly too.
 
-I also wouldn't assume that edge case rules, multi-turn context instructions, or error recovery guidance are safe to remove. Small test sets are particularly unlikely to exercise them well. I would leave safety instructions out of compression altogether. Embedding similarity cannot establish whether a model has started complying with harmful requests; assessing that needs dedicated red-teaming.
+If I did this again I'd give Claude a test for each tool, check the syntax of citations and structured output directly, and keep a separate set of requests to run after Claude had finished. I'd leave safety instructions alone. I'd need a different evaluation to tell me whether I'd made the model more willing to comply with a harmful request.
 
-For another compression run, I'd first measure variation between unedited runs, then check that the tests cover every behaviour I care about. I'd want at least 30 diverse inputs before attempting much beyond deduplication and reformatting, with explicit checks for tool calls, structured data, and citations. Thirty isn't a validated threshold, but eight closely related inputs plainly weren't enough here.
+The cheapest improvement I'd make to the experiment is to change the order I did things in. Before I let Claude spend a few hours shortening the documentation for a tool, I'd delete the whole section and run the tests. If they still passed, I'd have some tests to write.
 
-## Methodology and limitations
+<Details summary="Code, prompts and reproduction notes">
 
-The [code, data, and result logs](https://github.com/ruairidhwm/prompt-compress) are available on GitHub.
+The [repository](https://github.com/ruairidhwm/prompt-compress) contains the code, data and run logs. I took the prompts from [this collection](https://github.com/x1xhlol/system-prompts-and-models-of-ai-tools). I haven't checked whether the companies still use those versions.
 
-- **Model:** `gpt-4o-mini`. The original compression runs were unseeded; the current reproduction scripts use temperature 0 and seed 42. A seed still doesn't guarantee identical outputs, and the repository's regenerated validation results differ slightly from the historical figures in this post.
-- **Embeddings:** `text-embedding-3-small`, using cosine similarity. Using the same provider for generation and evaluation could introduce shared biases; I didn't test for that.
-- **Tokenizer:** `tiktoken`, using the `gpt-4o-mini` encoding.
-- **Compression loop:** Claude proposed edits while following a [loop specification](https://github.com/ruairidhwm/prompt-compress/blob/main/CLAUDE.md). I designed the evaluation, constraints, and stopping conditions.
-- **Adversarial corpus:** Eight extra inputs per prompt, chosen to target behaviours the original eight didn't cover. They expose weaknesses in the evaluation, but aren't a representative sample of usage.
-- **Noise floor:** Each original prompt was run twice against its own inputs. Cursor's minimum self-similarity was 0.843, below the 0.85 pass threshold. The per-prompt results are in the table above.
-- **Cross-model testing:** None. I don't know whether compressions that pass on GPT-4o-mini transfer to Claude or Gemini.
-- **Corpus:** Five leaked production prompts from [x1xhlol/system-prompts-and-models-of-ai-tools](https://github.com/x1xhlol/system-prompts-and-models-of-ai-tools), with eight original and eight adversarial inputs each. These tests measure the prompts on GPT-4o-mini, rather than the products in their original environments.
+| Prompt                | Tokens | Role                          |
+| --------------------- | ------ | ----------------------------- |
+| **v0** (Vercel)       | 8,015  | AI web app builder            |
+| **Devin** (Cognition) | 7,341  | Autonomous coding agent       |
+| **Lovable**           | 4,337  | AI web app builder            |
+| **Cursor**            | 3,009  | AI pair-programming assistant |
+| **Perplexity**        | 1,878  | Search assistant              |
+
+I counted tokens with `tiktoken` using the `gpt-4o-mini` encoding and embedded the replies with `text-embedding-3-small`. I didn't test whether using the same provider for generation and scoring introduced any bias, or whether the edits transfer to other models.
+
+The original runs were unseeded. The current scripts use temperature 0 and seed 42. The regenerated validation figures in the repository differ slightly from the ones I recorded here.
+
+</Details>

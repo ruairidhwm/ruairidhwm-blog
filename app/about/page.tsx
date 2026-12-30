@@ -1,3 +1,4 @@
+import Link from 'next/link'
 import { siteConfig } from 'app/site'
 
 const description = 'Ruairidh Wynne-McCorry, Staff Engineer at Anima and previously Head of Product Engineering at Feeld. Based in Glasgow.'
@@ -25,25 +26,34 @@ export default function About() {
           Glasgow on the software GP practices use to look after patients and
           the tools our engineers use to build it.
         </p>
-        <h2>At Anima</h2>
         <p>
-          Anima was part of <a href="https://www.ycombinator.com/companies/anima">Y Combinator’s
-          winter 2021 batch</a>. Today, more than 1,000 UK clinics use Anima to look
-          after <a href="https://openai.com/index/anima/">over 14 million patients</a>.
+          I studied law at the University of Edinburgh before moving into
+          software engineering. I joined Feeld as Lead Backend Engineer and
+          went on to become Head of Product Engineering. I led the teams
+          building the dating app and backend services used by millions of
+          people.
+        </p>
+        <h2>What I write about</h2>
+        <p>
+          Since going back to hands-on engineering, I’ve been struck by how
+          often I get to make a product decision just by answering “How long
+          would that take?”
         </p>
         <p>
-          Our aim is for everyone to have a <a href="https://www.animahealth.com/company/careers/founder-letter">care
-          plan tailored to them within 24 hours</a>. A consultant might mention a change to your medication halfway down
-          the second page of a letter to your GP. We use AI to help the practice
-          pick out what’s changed and what needs following up.
+          A colleague at Anima suggested we do something for Christmas the
+          following year. The next morning I used Claude to build a working
+          version of{' '}
+          <Link href="/blog/spotify-wrapped-for-gp-practices">Spotify Wrapped for GP practices</Link>.
+          I could spare a morning. I was less sure I could justify taking a
+          minute of someone else’s day to tell them how many documents they’d
+          filed.
         </p>
-        <h2>Before Anima</h2>
         <p>
-          I studied law at the University of Edinburgh before moving into software
-          engineering. I later joined Feeld as Lead Backend Engineer and went on
-          to become Head of
-          Product Engineering. I set the technical direction and led the teams
-          building the dating app and backend services used by millions of people.
+          I also publish the code and results of my experiments with coding
+          agents. I once{' '}
+          <Link href="/blog/compressing-prompts-with-an-autoresearch-loop">cut 63% from five system prompts</Link>{' '}
+          and all my tests still passed. Then I asked the model to open a
+          GitHub issue. It was very happy to tell me it was about to.
         </p>
         <h2 id="contact">Get in touch</h2>
         <p>

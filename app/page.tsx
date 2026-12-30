@@ -10,9 +10,13 @@ export default function Page() {
         <p className="pronunciation">Ruairidh is pronounced “Roo-ree”.</p>
         <p className="lede">
           I’m a Staff Engineer at <a href="https://www.animahealth.com/company">Anima</a>,
-          where I build software for GP practices. Before that I led product
-          engineering at Feeld. I write about how AI changes what’s worth building
-          and publish the results of my experiments with coding agents.
+          where I build software for GP practices. I used to lead product
+          engineering at Feeld.
+        </p>
+        <p className="lede">
+          I write about what’s worth building when a week’s work can take a
+          morning. I also run experiments with coding agents. Quite often I
+          end up debugging the experiment.
         </p>
         <p className="profile-links">
           <Link href="/about">About me →</Link>
